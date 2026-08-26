@@ -66,9 +66,75 @@ h1{
   margin:14px auto;
   text-decoration:none;
   transition: background 0.3s;
+  border:none;
+  cursor:pointer;
 }
 .btn:hover{
   background:#9b7007;
+}
+
+/* 弹窗样式 */
+.modal-mask{
+  display:none;
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,0.75);
+  z-index:999;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.modal-box{
+  background:#1a1430;
+  border:2px solid #d4af37;
+  border-radius:16px;
+  max-width:520px;
+  width:100%;
+  padding:24px;
+}
+.modal-box h2{
+  color:#ffd700;
+  margin-bottom:16px;
+  font-size:20px;
+}
+.code-textarea{
+  width:100%;
+  min-height:160px;
+  background:#0c0820;
+  color:#fff;
+  border:1px solid #d4af37;
+  border-radius:10px;
+  padding:12px;
+  font-size:15px;
+  line-height:1.6;
+  resize:none;
+}
+.modal-buttons{
+  margin-top:16px;
+  display:flex;
+  gap:12px;
+}
+.modal-btn{
+  flex:1;
+  height:48px;
+  border-radius:10px;
+  border:none;
+  font-size:16px;
+  cursor:pointer;
+}
+.copy-btn{
+  background:#b8860b;
+  color:#fff;
+}
+.close-btn{
+  background:#444;
+  color:#fff;
+}
+.tip-text{
+  color:#7cf07c;
+  margin-top:10px;
+  display:none;
 }
 </style>
 </head>
@@ -96,6 +162,9 @@ h1{
 
 </div>
 
+<!-- 新增打开弹窗按钮 -->
+<button class="btn" id="openModalBtn">📋一键复制下载地址</button>
+
 <a href="https://d.fird.top/6eb1" class="btn">📥 安卓下载</a>
 <a href="https://d.fird.top/6eb1" class="btn">🍎 iOS下载</a>
 <a href="http://8.133.194.246:8312/mobile/Downfile/index?gid=1&pid=137&template=1" class="btn">👤注册链接</a>
@@ -105,6 +174,59 @@ h1{
 <a href="https://1546503875-byte.github.io/zhongxin" class="btn">🎮更多游戏</a>
 
 </div>
+
+<!-- 弹窗DOM -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal-box">
+    <h2>注册链接（直接复制）</h2>
+    <textarea class="code-textarea" id="codeArea" readonly>
+http://8.133.194.246:8312/mobile/Downfile/index?gid=1&pid=137&template=1
+
+    </textarea>
+    <div class="modal-buttons">
+      <button class="modal-btn copy-btn" id="copyBtn">📋复制下载地址</button>
+      <button class="modal-btn close-btn" id="closeBtn">关闭</button>
+    </div>
+    <div class="tip-text" id="copyTip">✅复制成功！去浏览器打开下载</div>
+  </div>
+</div>
+
+<script>
+const modalMask = document.getElementById('modalMask');
+const openModalBtn = document.getElementById('openModalBtn');
+const closeBtn = document.getElementById('closeBtn');
+const copyBtn = document.getElementById('copyBtn');
+const codeArea = document.getElementById('codeArea');
+const copyTip = document.getElementById('copyTip');
+
+//打开弹窗
+openModalBtn.onclick = function(){
+  modalMask.style.display = 'flex';
+  copyTip.style.display = 'none';
+}
+//关闭弹窗
+closeBtn.onclick = function(){
+  modalMask.style.display = 'none';
+}
+//点击遮罩关闭
+modalMask.onclick = function(e){
+  if(e.target === modalMask){
+    modalMask.style.display = 'none';
+  }
+}
+//复制功能
+copyBtn.onclick = async function(){
+  try{
+    await navigator.clipboard.writeText(codeArea.value.trim());
+    copyTip.style.display = 'block';
+  }catch(err){
+    //降级复制方案
+    codeArea.select();
+    document.execCommand('copy');
+    copyTip.style.display = 'block';
+  }
+}
+</script>
 
 </body>
 </html>
